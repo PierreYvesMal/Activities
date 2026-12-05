@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import os
 from pdf2image import convert_from_path
-from datetime import datetime
+from datetime import datetime, timedelta
 import locale
 from drive import GoogleDriveClient
 import signal
@@ -12,6 +12,7 @@ import queue
 import sys
 import threading
 from enum import Enum, auto
+import gc
 
 HEIGHT = 720
 WIDTH = 1280
@@ -35,13 +36,13 @@ PEAKS_PATH = "peaks.npz"
 DAY_START_HOUR = 7
 DAY_END_HOUR = 18
 NIGHT_START_HOUR = 20
-DISPLAY_TIMEOUT_MS = 600000
+DISPLAY_TIMEOUT_MS = 120000
 
 
 class DriveLogAppender:
     def __init__(self, fallback_stream):
         self.fallback_stream = fallback_stream
-        self.pending = queue.Queue()
+        self.pending = queue.Queue(maxsize=500)
         self.ready = threading.Event()
         self.disabled = threading.Event()
         self.stopping = threading.Event()
@@ -57,7 +58,10 @@ class DriveLogAppender:
 
     def write(self, text):
         if text and not self.disabled.is_set():
-            self.pending.put(text)
+                    try:
+                        self.pending.put_nowait(text)
+                    except queue.Full:
+                        pass  # Drop log line instead of exhausting memory
 
     def disable(self):
         self.disabled.set()
@@ -176,8 +180,8 @@ def save_processed(img, v_peaks, h_peaks):
 
 def load_processed():
     img = np.load(PROCESSED_IMAGE_PATH)
-    data = np.load(PEAKS_PATH)
-    return img, data["v_peaks"].tolist(), data["h_peaks"].tolist()
+    with np.load(PEAKS_PATH) as data:
+        return img, data["v_peaks"].tolist(), data["h_peaks"].tolist()
 
 
 # =========================
@@ -658,9 +662,9 @@ def main():
                     state = state_without_new_file(
                         schedule_valid, has_processed_image, has_local_pdf
                     )
-                    if has_processed_image:
+                    if has_processed_image and img is None:
                         img, v_peaks, h_peaks = load_processed()
-                    elif not has_local_pdf:
+                    elif not has_local_pdf and not has_processed_image:
                         print("No new schedule or processed image found")
             except Exception as exc:
                 print(f"Drive fetch failed: {exc}")
@@ -731,6 +735,8 @@ def main():
                 f"{datetime.now().isoformat(timespec='seconds')} "
                 f"State transition: {previous_state.name} -> {state.name}"
             )
+
+        gc.collect()
 
     cv2.destroyAllWindows()
     sys.stdout.flush()
