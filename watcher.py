@@ -153,10 +153,16 @@ def poll_feed_once(page, context, seen, feed_url=NEWSFEED_URL) -> None:
         temporary = destination.with_suffix(destination.suffix + ".part")
 
         response = context.request.get(item["url"], timeout=60000)
-        if not response.ok:
-            raise RuntimeError(f"PDF download failed: HTTP {response.status}")
-
-        content = response.body()
+        try:
+            if not response.ok:
+                raise RuntimeError(
+                    f"PDF download failed: HTTP {response.status}"
+                )
+            content = response.body()
+        finally:
+            # APIResponse bodies live in the browser context until disposed.
+            # Without this every downloaded PDF leaks for the process lifetime.
+            response.dispose()
         if not content.startswith(b"%PDF-"):
             raise RuntimeError(
                 f"Downloaded file is not a PDF: {item['filename']}"
