@@ -8,7 +8,7 @@ First run:
   - The browser profile is retained under ~/.local/share/armonea-watcher.
 
 Later runs can be headless:
-  ARMONEA_HEADLESS=1 python3 armonea_watcher.py
+  ARMONEA_HEADLESS=1 python3 watcher.py
 
 The first run records the PDFs already present as a baseline; it does not
 notify about old posts. New PDF attachments are downloaded once and passed

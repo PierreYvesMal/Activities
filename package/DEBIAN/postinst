@@ -3,5 +3,5 @@ set -e
 
 if [ "$1" = configure ]; then
 	systemctl daemon-reload
-	systemctl enable --now watcher.service activities.service unclutter.service
+	systemctl enable --now activities.service unclutter.service
 fi

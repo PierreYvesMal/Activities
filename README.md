@@ -1,38 +1,46 @@
-cp <filepath/filename.pdf> ./schedule.pdf  
-or  
-upload file to google drive
+Grabs activity schedule as pdf from google drive and display today's section.
 
 # Setup
+## Main app(eritif)
 ```
 python3 -m venv venv
 source venv/bin/activate
 sudo apt install tesseract-ocr tesseract-ocr-fra
 pip install -r requirements.txt
+```
+
+## Watcher (of the wall)
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install playwright
 playwright install chromium
 ```
+### Watcher first run
+Run manually (course À main) and complete the sign in once.
+```
+source venv/bin/activate
+python3 watcher.py
+```
+
+# Run (steeve, ruuuun)
+## Run manually (steeve lost his legs)
+### Main app
+### Watcher steady state runs (steeve found a wheelchair)
+Can be run headless (like a chicken)(bip boop)
+```
+source venv/bin/activate
+ARMONEA_HEADLESS=1 python3 watcher.py
+```
+
 # Build and install the package. It enables and starts the services.
+```
 make package
 sudo apt install ./activities.deb
-
-# On the watcher's first run, complete the sign-in in the Chromium window.
-
-## Alternative: run manually
-
-Instead of starting the systemd services, run each process in a separate
-terminal. On the watcher's first run, complete the sign-in in the Chromium
-window.
-
-```sh
-# Terminal 1: authenticated feed watcher
-python ./watcher.py
 ```
+Note: Main app and unclutter are started automatically, not the watcher.
 
-```sh
-# Terminal 2: fullscreen activity display
-python3 ./activities.py
-```
-
-```mermaid
+```mermaid (my father was a fisherman, my mother was a fishy)
 flowchart TD
     A[Idle] -->|Init watchers| B(Init)
     B --> |Check Time| C{Time}
