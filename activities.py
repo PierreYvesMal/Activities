@@ -14,8 +14,8 @@ import threading
 from enum import Enum, auto
 import gc
 
-HEIGHT = 720
-WIDTH = 1280
+HEIGHT = 600
+WIDTH = 1024
 
 running = True
 
@@ -37,6 +37,19 @@ DAY_START_HOUR = 7
 DAY_END_HOUR = 18
 NIGHT_START_HOUR = 20
 DISPLAY_TIMEOUT_MS = 120000
+
+# French day names indexed by datetime.weekday() (Monday == 0).
+# Hardcoded so the overlay stays French even when the fr_BE.UTF-8 locale
+# is not generated on the device (setlocale would silently fall back to C).
+FRENCH_DAYS = (
+    "Lundi",
+    "Mardi",
+    "Mercredi",
+    "Jeudi",
+    "Vendredi",
+    "Samedi",
+    "Dimanche",
+)
 
 
 class DriveLogAppender:
@@ -387,7 +400,7 @@ def create_clock_overlay():
     overlay = np.zeros((HEIGHT, WIDTH, 4), dtype=np.uint8)
 
     now = datetime.now()
-    day = f"{now.strftime('%A').capitalize()} {now.day}"
+    day = f"{FRENCH_DAYS[now.weekday()]} {now.day}"
     clock = now.strftime("%H:%M")
 
     font = cv2.FONT_HERSHEY_SIMPLEX
